@@ -106,3 +106,23 @@ def submission_reviewed(submission):
 def report_reminder(intern, text, week_key):
     return to_intern(intern, 'report_reminder', text, with_menu=False,
                      dedup_key=f'report-reminder:{week_key}:{intern.pk}')
+
+
+@_safe
+def deadline_overdue(project, days):
+    """ПМ просроченного проекта: перенести срок с причиной в системе.
+    Не чаще раза в неделю на один и тот же срок; новый срок — новый отсчёт."""
+    from django.urls import reverse
+    from django.utils import timezone
+
+    from apps.teams.models import TeamMember, TeamRole
+
+    year, week, _ = timezone.localdate().isocalendar()
+    url = _site(reverse('pm_portal:project_edit', args=[project.pk, 'deadline']))
+    text = (f'Проект «{project.name}»: срок сдачи {project.planned_end_date:%d.%m.%Y} прошёл {days} дн. назад.\n'
+            f'Укажите новый срок и причину переноса в системе: {url}')
+    pms = TeamMember.objects.filter(project=project, role=TeamRole.PM,
+                                    status=TeamMember.Status.ACTIVE).select_related('intern')
+    return [to_intern(m.intern, 'deadline_overdue', text, with_menu=False,
+                      dedup_key=f'deadline-overdue:{project.pk}:{project.planned_end_date:%Y%m%d}:{year}-{week}:{m.intern_id}')
+            for m in pms]

@@ -2,6 +2,7 @@ from django import forms
 
 from apps.clients.forms import ClientForm
 from apps.documents.forms import DocumentForm
+from apps.projects.forms import ProjectDatesForm
 from apps.projects.models import Project
 
 
@@ -37,3 +38,15 @@ class PMProjectTypeForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['project_type'].required = False
         self.fields['project_type'].empty_label = 'Тип пока не выбран'
+
+
+class PMDeadlineForm(ProjectDatesForm):
+    """Перенос срока сдачи ПМ-ом — та же проверка, что у руководителя:
+    без причины перенести нельзя, причина уходит в историю проекта."""
+
+    class Meta(ProjectDatesForm.Meta):
+        fields = ['planned_end_date']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['planned_end_date'].required = True

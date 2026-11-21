@@ -11,7 +11,7 @@ def run_daily_checks() -> int:
     """Все ежедневные проверки; возвращает число созданных уведомлений."""
     created = 0
     created += check_deadlines()
-    created += check_inactive_projects()
+    # «Нет обновлений» не проверяем: работа идёт и в Telegram, тишина в системе — не сигнал
     created += check_missing_documents()
     created += check_resource_overload()
     created += check_missing_managers()
@@ -57,6 +57,9 @@ def check_deadlines() -> int:
             dedup_key=f'overdue:{project.pk}',
         ):
             created += 1
+        from apps.tgbot import notify as tg_notify
+
+        tg_notify.deadline_overdue(project, days)  # ПМ — в Telegram, раз в неделю
     for project in selectors.behind_projects(today):
         if notify(
             f'Отставание: {project.name}',

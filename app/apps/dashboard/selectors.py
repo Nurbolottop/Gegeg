@@ -60,6 +60,17 @@ def _project_items(items):
             items.append(_item('danger', 'Сроки', f'{project.name} — дедлайн прошёл {days} дн. назад',
                                project.get_absolute_url()))
 
+    # Договор: дата в карточке или документ «Договор» во вкладке документов
+    with_contract_doc = set(
+        Document.objects.active().filter(project__in=active, doc_type__name='Договор')
+        .exclude(status__in=[DocumentStatus.CANCELLED, DocumentStatus.EXPIRED])
+        .values_list('project_id', flat=True),
+    )
+    for project in active:
+        if not project.contract_date and project.pk not in with_contract_doc:
+            items.append(_item('warning', 'Документы', f'{project.name} — нет договора',
+                               project.get_absolute_url() + '?tab=documents', 'К документам'))
+
     unset = [p for p in active if not p.primary_stage_id]
     if unset:
         items.append(_item('info', 'Этапы', f'Этап не выбран: {len(unset)} пр.',

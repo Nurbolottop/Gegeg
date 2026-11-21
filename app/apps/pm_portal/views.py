@@ -8,10 +8,10 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from apps.attendance import services as attendance_services
 from apps.attendance.models import GroupMeeting
 from apps.pm_portal import services, stages as stage_reminders
-from apps.pm_portal.forms import PMClientForm, PMProjectTypeForm
+from apps.pm_portal.forms import PMClientForm, PMDeadlineForm, PMProjectTypeForm
 from apps.projects.models import ProjectReport, ProjectStage
 from apps.projects.forms import ProjectLinksForm
-from apps.projects.services import calculate_deadline_status, sync_stages_to_type
+from apps.projects.services import TRACKED_FIELDS, calculate_deadline_status, sync_stages_to_type, update_project
 from apps.teams import services as team_services
 from apps.teams.forms import TeamMemberEditForm, TeamMemberForm
 from apps.teams.models import TeamMember, TeamRole
@@ -51,19 +51,26 @@ PORTAL_TABS = [{'key': k, 'label': l, 'href': f'?status={k}'} for k, l in (
     ('all', 'Все'), ('in_progress', 'В процессе'), ('completed', 'Завершённые'), ('cancelled', 'Отменённые'))]
 
 
-PM_SECTIONS = {'type': PMProjectTypeForm, 'links': ProjectLinksForm}
+PM_SECTIONS = {'type': PMProjectTypeForm, 'links': ProjectLinksForm, 'deadline': PMDeadlineForm}
+PM_SECTION_TITLES = {'type': 'Тип проекта', 'links': 'Ссылки проекта', 'deadline': 'Срок сдачи'}
 
 
 @login_required
 def project_edit(request, pk, section):
-    """ПМ заполняет то, что знает только он: тип проекта и ссылки."""
+    """ПМ заполняет то, что знает только он: тип проекта, ссылки и срок сдачи."""
     if section not in PM_SECTIONS:
         raise Http404
     project = services.pm_project_or_404(request.user, pk)
+    old_values = {field: getattr(project, field) for field in TRACKED_FIELDS}
     form = PM_SECTIONS[section](request.POST or None, instance=project)
     if request.method == 'POST' and form.is_valid():
         changed_type = 'project_type' in form.changed_data
-        form.save()
+        if section == 'deadline':
+            # перенос срока — в историю проекта вместе с причиной
+            update_project(form.save(commit=False), old_values, user=request.user,
+                           reason=form.cleaned_data.get('change_reason', ''))
+        else:
+            form.save()
         if changed_type:
             # от типа зависит этап разработки: web → Frontend, мобильный → Mobile
             sync_stages_to_type(project)
@@ -71,7 +78,7 @@ def project_edit(request, pk, section):
         return redirect(f"{reverse('pm_portal:project_detail', args=[project.pk])}?tab=overview")
     return render(request, 'projects/portal/form_page.html', {
         'project': project, 'form': form, 'section': section,
-        'title': 'Тип проекта' if section == 'type' else 'Ссылки проекта',
+        'title': PM_SECTION_TITLES[section],
         'cancel_url': f"{reverse('pm_portal:project_detail', args=[project.pk])}?tab=overview",
     })
 

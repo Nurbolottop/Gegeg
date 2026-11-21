@@ -82,6 +82,7 @@ def _overview(request, project, scope):
             {'label': 'Тип проекта', 'href': reverse('pm_portal:project_edit', args=[project.pk, 'type'])},
             {'label': 'Ссылки', 'href': reverse('pm_portal:project_edit', args=[project.pk, 'links'])},
         ]
+        data['deadline_edit_url'] = reverse('pm_portal:project_edit', args=[project.pk, 'deadline'])
     if scope == 'lead':
         from apps.lead_portal.overview import lead_overview
         from apps.lead_portal.services import lead_own_role

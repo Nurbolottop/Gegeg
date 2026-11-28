@@ -44,6 +44,8 @@ urlpatterns = [
          name='document_delete'),
     path('<int:pk>/documents/brief-link/', document_views.brief_link_create, {'scope': 'head'},
          name='brief_link_create'),
+    path('<int:pk>/documents/brief.doc', document_views.brief_download, {'scope': 'head'},
+         name='brief_download'),
 ]
 
 # Задачи проекта (UI-03C) — общие views, зона роли 'head'

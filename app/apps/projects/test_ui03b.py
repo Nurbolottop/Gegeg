@@ -370,6 +370,30 @@ class DocumentRightsTests(TestCase):
         self.client.logout()
         self.assertEqual(self.client.get(replacement.file.url).status_code, 302)  # аноним — на вход
 
+    def test_brief_download(self):
+        ProjectBrief.objects.create(project=self.project, project_name='Документы', goal='Лендинг <b>\nвторая строка')
+        for user, scope in ((self.head, 'head'), (self.pm, 'pm'), (self.lead, 'lead')):
+            self.client.force_login(user)
+            prefix = {'head': 'projects', 'pm': 'pm_portal', 'lead': 'lead_portal'}[scope]
+            with self.subTest(scope=scope):
+                url = reverse(f'{prefix}:brief_download', args=[self.project.pk])
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn('attachment', response['Content-Disposition'])
+                self.assertTrue(response['Content-Type'].startswith('application/msword'))
+                body = response.content.decode('utf-8')
+                self.assertIn('Цель проекта', body)
+                self.assertIn('Лендинг &lt;b&gt;<br>вторая строка', body)
+                tab = self.client.get(reverse('projects:detail' if scope == 'head' else f'{prefix}:project_detail',
+                                              args=[self.project.pk]), {'tab': 'documents'})
+                self.assertContains(tab, url)
+        for user, scope in ((self.pm_other, 'pm'), (self.lead_other, 'lead')):
+            self.client.force_login(user)
+            prefix = {'pm': 'pm_portal', 'lead': 'lead_portal'}[scope]
+            self.assertEqual(self.client.get(reverse(f'{prefix}:brief_download', args=[self.project.pk])).status_code, 404)
+        self.client.force_login(self.head)  # брифа нет — 404
+        self.assertEqual(self.client.get(reverse('projects:brief_download', args=[self.other.pk])).status_code, 404)
+
     def test_file_name_is_random(self):
         document = docs.upload(self.project, 'contract', pdf('Договор Иванов.pdf'), self.head)
         self.assertNotIn('Иванов', document.file.name)

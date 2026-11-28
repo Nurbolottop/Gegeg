@@ -1,0 +1,25 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Бриф — {{ project.name }}</title>
+<style>
+    body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.4; }
+    h1 { font-size: 16pt; margin: 0 0 4pt; }
+    .meta { color: #666; margin: 0 0 14pt; }
+    h2 { font-size: 11pt; margin: 12pt 0 2pt; }
+    p.answer { margin: 0; }
+</style>
+</head>
+<body>
+<h1>Бриф заказчика — {{ project.name }}</h1>
+<p class="meta">Заполнен {{ brief.submitted_at|date:"d.m.Y H:i" }}</p>
+{% for label, value in brief.display_rows %}{% if value %}
+<h2>{{ label }}</h2>
+<p class="answer">{{ value|linebreaksbr }}</p>
+{% endif %}{% endfor %}
+{% if requirements_url %}
+<h2>Готовое ТЗ / документация</h2>
+<p class="answer"><a href="{{ requirements_url }}">{{ requirements_url }}</a></p>
+{% endif %}
+</body>
+</html>

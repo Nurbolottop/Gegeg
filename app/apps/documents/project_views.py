@@ -48,6 +48,7 @@ def action_urls(project, scope) -> dict:
         'delete_name': f'{prefix}:document_delete',
         'brief_link': reverse(f'{prefix}:brief_link_create', args=[project.pk])
         if scope != 'head' else reverse('documents:brief_link_create', args=[project.pk]),
+        'brief_download': reverse(f'{prefix}:brief_download', args=[project.pk]),
     }
 
 
@@ -103,6 +104,28 @@ def brief_link_create(request, pk, scope='head'):
         issue_brief_link(project, user=request.user)
         messages.success(request, 'Ссылка на бриф создана — отправьте её заказчику.')
     return redirect(tab_url(project, scope))
+
+
+@login_required
+def brief_download(request, pk, scope='head'):
+    """Ответы брифа файлом .doc (HTML, открывается в Word и Google Docs) —
+    кто видит вкладку «Документы», тот и скачивает."""
+    from django.http import HttpResponse
+    from django.template.loader import render_to_string
+    from django.utils.http import content_disposition_header
+
+    project = scoped_project(request.user, pk, scope)
+    data = docs.overview(project, request.user)
+    if not data['rights'].view or not data['brief']:
+        raise Http404
+    brief = data['brief']
+    file_url = request.build_absolute_uri(brief.requirements_file.url) if brief.requirements_file else ''
+    html = render_to_string('documents/brief_download.html', {
+        'project': project, 'brief': brief, 'requirements_url': file_url,
+    })
+    response = HttpResponse('﻿' + html, content_type='application/msword; charset=utf-8')
+    response['Content-Disposition'] = content_disposition_header(True, f'Бриф — {project.name}.doc')
+    return response
 
 
 def _date(value):

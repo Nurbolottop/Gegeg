@@ -29,7 +29,8 @@
                 </div>
                 <div class="gp-doc__actions">
                     {% if row.document.file %}<a class="gp-btn gp-btn--sm" href="{{ row.document.file.url }}" target="_blank" rel="noopener">{% ui_icon "eye" "sm" %}<span>Открыть</span></a>{% endif %}
-                    {% if row.is_brief and docs.brief %}{% ui_button "Ответы брифа" size="sm" data_gp_open="brief-answers" icon_name="file-text" %}{% endif %}
+                    {% if row.is_brief and docs.brief %}{% ui_button "Ответы брифа" size="sm" data_gp_open="brief-answers" icon_name="file-text" %}
+                        <a class="gp-btn gp-btn--sm" href="{{ doc_urls.brief_download }}" download>{% ui_icon "download" "sm" %}<span>Скачать бриф</span></a>{% endif %}
                     {% if docs.rights.edit or docs.rights.correction %}
                         {% if row.document %}{% ui_button "Заменить" size="sm" icon_name="upload" data_gp_open="doc-upload-"|add:row.code %}
                             {% ui_button "Удалить" size="sm" variant="ghost" icon_name="trash" data_gp_open="doc-delete-"|add:row.code %}
@@ -101,5 +102,6 @@
         {% for label, value in docs.brief.display_rows %}{% if value %}<div class="gp-metrics__row" style="display:block"><dt>{{ label }}</dt><dd style="text-align:left; white-space: pre-line; font-weight: 400; margin-top: var(--space-1)">{{ value }}</dd></div>{% endif %}{% endfor %}
         {% if docs.brief.requirements_file %}<div class="gp-metrics__row"><dt>Готовое ТЗ / документация</dt><dd><a class="gp-link" href="{{ docs.brief.requirements_file.url }}" target="_blank" rel="noopener">Открыть файл</a></dd></div>{% endif %}
     </dl>
+    <p style="margin: var(--space-3) 0 0"><a class="gp-btn gp-btn--sm" href="{{ doc_urls.brief_download }}" download>{% ui_icon "download" "sm" %}<span>Скачать бриф (.doc)</span></a></p>
 {% end_ui_modal %}
 {% endif %}

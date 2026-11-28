@@ -108,11 +108,11 @@ def brief_link_create(request, pk, scope='head'):
 
 @login_required
 def brief_download(request, pk, scope='head'):
-    """Ответы брифа файлом .doc (HTML, открывается в Word и Google Docs) —
-    кто видит вкладку «Документы», тот и скачивает."""
+    """Ответы брифа файлом PDF — кто видит вкладку «Документы», тот и скачивает."""
     from django.http import HttpResponse
-    from django.template.loader import render_to_string
     from django.utils.http import content_disposition_header
+
+    from apps.documents.brief_pdf import render_brief_pdf
 
     project = scoped_project(request.user, pk, scope)
     data = docs.overview(project, request.user)
@@ -120,11 +120,8 @@ def brief_download(request, pk, scope='head'):
         raise Http404
     brief = data['brief']
     file_url = request.build_absolute_uri(brief.requirements_file.url) if brief.requirements_file else ''
-    html = render_to_string('documents/brief_download.html', {
-        'project': project, 'brief': brief, 'requirements_url': file_url,
-    })
-    response = HttpResponse('﻿' + html, content_type='application/msword; charset=utf-8')
-    response['Content-Disposition'] = content_disposition_header(True, f'Бриф — {project.name}.doc')
+    response = HttpResponse(render_brief_pdf(project, brief, file_url), content_type='application/pdf')
+    response['Content-Disposition'] = content_disposition_header(True, f'Бриф — {project.name}.pdf')
     return response
 
 

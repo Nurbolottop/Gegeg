@@ -45,7 +45,7 @@ urlpatterns = [
          name='document_delete'),
     path('<int:pk>/documents/brief-link/', document_views.brief_link_create, {'scope': 'pm'},
          name='brief_link_create'),
-    path('<int:pk>/documents/brief.doc', document_views.brief_download, {'scope': 'pm'},
+    path('<int:pk>/documents/brief.pdf', document_views.brief_download, {'scope': 'pm'},
          name='brief_download'),
     path('<int:pk>/client/', views.client_edit, name='client_edit'),
     path('<int:pk>/edit/<str:section>/', views.project_edit, name='project_edit'),

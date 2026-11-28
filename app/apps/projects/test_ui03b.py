@@ -380,10 +380,9 @@ class DocumentRightsTests(TestCase):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
                 self.assertIn('attachment', response['Content-Disposition'])
-                self.assertTrue(response['Content-Type'].startswith('application/msword'))
-                body = response.content.decode('utf-8')
-                self.assertIn('Цель проекта', body)
-                self.assertIn('Лендинг &lt;b&gt;<br>вторая строка', body)
+                self.assertEqual(response['Content-Type'], 'application/pdf')
+                self.assertTrue(response.content.startswith(b'%PDF'))
+                self.assertIn('.pdf', response['Content-Disposition'])
                 tab = self.client.get(reverse('projects:detail' if scope == 'head' else f'{prefix}:project_detail',
                                               args=[self.project.pk]), {'tab': 'documents'})
                 self.assertContains(tab, url)

@@ -102,6 +102,6 @@
         {% for label, value in docs.brief.display_rows %}{% if value %}<div class="gp-metrics__row" style="display:block"><dt>{{ label }}</dt><dd style="text-align:left; white-space: pre-line; font-weight: 400; margin-top: var(--space-1)">{{ value }}</dd></div>{% endif %}{% endfor %}
         {% if docs.brief.requirements_file %}<div class="gp-metrics__row"><dt>Готовое ТЗ / документация</dt><dd><a class="gp-link" href="{{ docs.brief.requirements_file.url }}" target="_blank" rel="noopener">Открыть файл</a></dd></div>{% endif %}
     </dl>
-    <p style="margin: var(--space-3) 0 0"><a class="gp-btn gp-btn--sm" href="{{ doc_urls.brief_download }}" download>{% ui_icon "download" "sm" %}<span>Скачать бриф (.doc)</span></a></p>
+    <p style="margin: var(--space-3) 0 0"><a class="gp-btn gp-btn--sm" href="{{ doc_urls.brief_download }}" download>{% ui_icon "download" "sm" %}<span>Скачать бриф (PDF)</span></a></p>
 {% end_ui_modal %}
 {% endif %}

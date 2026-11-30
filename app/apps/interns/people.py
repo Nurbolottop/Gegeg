@@ -38,9 +38,14 @@ LEFT_REASON_LABELS = dict(TeamMember.LeftReason.choices)
 
 
 def staff_ids() -> set:
-    from apps.teams.selectors import staff_intern_ids
+    """Кого нет в списке и цифрах «Стажёры»: только тимлиды.
 
-    return staff_intern_ids()
+    ПМ-сотрудники (staff_pm_ids) с 30.11.2026 показываются вместе со
+    стажёрами — руководитель хочет видеть всех ПМ в «Активных в проектах».
+    """
+    from apps.teams.selectors import lead_intern_ids
+
+    return lead_intern_ids()
 
 
 def graduate_ids() -> set:

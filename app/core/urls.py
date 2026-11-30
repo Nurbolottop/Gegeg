@@ -41,7 +41,6 @@ urlpatterns = [
     path('flows/', include('apps.flows.urls')),
     path('attendance/', include('apps.attendance.urls')),
     path('projects/', include('apps.projects.urls')),
-    path('weekly-reports/', include('apps.reports.urls')),
     path('clients/', include('apps.clients.urls')),
     path('tasks/', include('apps.tasks.urls')),
     path('teams/', include('apps.teams.urls')),

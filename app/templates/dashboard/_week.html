@@ -53,7 +53,6 @@
                 <div class="gp-metrics__row"><dt>— не сдано</dt><dd>{% if activity.lead_reports.due %}{{ activity.lead_reports.missing }}{% else %}<span class="gp-nodata">неделя не закончилась</span>{% endif %}</dd></div>
                 {% if activity.lead_reports.pending %}<div class="gp-metrics__row"><dt>— ожидается</dt><dd>{{ activity.lead_reports.pending }}</dd></div>{% endif %}
                 {% if activity.lead_reports.extra %}<div class="gp-metrics__row"><dt>Дополнительных отчётов<span class="gp-metrics__note">в счёт обязательных не идут</span></dt><dd>{{ activity.lead_reports.extra }}</dd></div>{% endif %}
-                <div class="gp-metrics__row"><dt>Все отчёты недели</dt><dd><a class="gp-link" href="{% url 'weekly_reports:board' %}?week={{ activity.week.key }}">открыть</a></dd></div>
             </dl>
         </section>
     </div>

@@ -24,7 +24,7 @@ from apps.video.models import MeetingParticipant, VideoMeeting
 
 UserModel = get_user_model()
 PAGES = [('dashboard', {}), ('projects:list', {}), ('interns:list', {}), ('interns:graduates', {}),
-         ('reserve:board', {}), ('weekly_reports:board', {}), ('video:list', {}), ('teams:lead_list', {}), ('attendance:dashboard', {})]
+         ('reserve:board', {}), ('video:list', {}), ('teams:lead_list', {}), ('attendance:dashboard', {})]
 
 
 def build(scale):

@@ -124,7 +124,6 @@ def _head_menu(request) -> list:
                 Link('Заявки с брифа', 'documents:brief_requests'),
                 Link('Документы', 'documents:list', namespaces=('documents',), exclude=('documents:brief_requests',)),
             ]),
-            Link('Еженедельные отчёты', 'weekly_reports:board', icon='calendar', namespaces=('weekly_reports',)),
             Link('Видеособрания', 'video:list', icon='users', namespaces=('video',)),
         ]),
         # 11F: всё про людей — два пункта: стажёры (вместе с ПМ и выпускниками) и тимлиды с кадрами

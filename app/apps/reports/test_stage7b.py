@@ -179,7 +179,6 @@ class PagesAndReminderTests(Base):
         self.client.post(reverse('lead_portal:weekly_evaluate', args=[self.project.pk]),
                          {'intern': self.intern.pk, 'score': '7', 'comment': 'ок'})
         self.assertTrue(WeeklyEvaluation.objects.filter(score=7, lead=self.lead).exists())
-        self.assertNotEqual(self.client.get(reverse('weekly_reports:board')).status_code, 200)
         self.client.force_login(self.pm_user)
         page = self.client.get(reverse('pm_portal:weekly_reports'))
         self.assertContains(page, 'Отчёт для ПМ')
@@ -190,9 +189,8 @@ class PagesAndReminderTests(Base):
                          {'intern': self.intern.pk, 'score': '1'})
         self.assertFalse(WeeklyEvaluation.objects.filter(score=1).exists())
         self.client.force_login(self.head)
-        board = self.client.get(reverse('weekly_reports:board'), {'week': metrics.last_complete_week().key})
-        self.assertContains(board, 'Отсутствуют обязательные отчёты')
-        self.assertNotContains(board, 'gp-legacy')
+        # Страница руководителя «Еженедельные отчёты» убрана (30.11.2026)
+        self.assertEqual(self.client.get('/weekly-reports/').status_code, 404)
         self.assertContains(self.client.get(reverse('dashboard')), 'Отчёты тимлидов')
 
     def test_reminders_are_internal_and_deduplicated(self):

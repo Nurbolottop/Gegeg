@@ -21,7 +21,7 @@ from apps.video import services as video
 
 UserModel = get_user_model()
 HEAD_PAGES = ('dashboard', 'projects:list', 'interns:list', 'interns:graduates', 'teams:lead_list',
-              'teams:pm_list', 'reserve:board', 'weekly_reports:board', 'video:list', 'tgbot:reconcile',
+              'teams:pm_list', 'reserve:board', 'video:list', 'tgbot:reconcile',
               'notifications:list', 'documents:list', 'tasks:list')
 
 
